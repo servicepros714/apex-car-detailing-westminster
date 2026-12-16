@@ -5,6 +5,22 @@
     <link rel="icon" type="image/webp" href="/images/logo-apex.webp" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0A1628" />
+    <!-- Google tag (GA4 property "Apex Car Detailing Westminster") -->
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MQHGM77X"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      // Count taps on any call or text link as a lead.
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a[href^="tel:"], a[href^="sms:"]');
+        if (!a) return;
+        gtag('event', a.href.indexOf('sms:') === 0 ? 'text_click' : 'phone_call_click', {
+          link_url: a.href,
+          page_path: location.pathname
+        });
+      });
+    </script>
     <!-- Replaced per page at build time by scripts/prerender.js (tags come from src/lib/seo.js). -->
     <!--seo-->
     <title data-seo>Mobile Car Detailing Westminster, CA | Apex Car Detailing</title>

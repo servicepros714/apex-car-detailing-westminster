@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Link, useLocation, Navigate } from 'react-router-dom'
 import { CheckCircle2, Calendar, Phone } from 'lucide-react'
 import { BUSINESS } from '../lib/business'
@@ -6,6 +7,20 @@ import './Confirmation.css'
 export default function Confirmation() {
   const location = useLocation()
   const state = location.state
+
+  // Report the finished booking to Google Analytics once per booking (a refresh keeps the same state).
+  useEffect(() => {
+    if (!state || typeof window.gtag !== 'function') return
+    const key = `ga_booking_${state.bookingId || location.key}`
+    if (sessionStorage.getItem(key)) return
+    sessionStorage.setItem(key, '1')
+    window.gtag('event', 'booking_completed', {
+      value: Number(state.total) || 0,
+      currency: 'USD',
+      service: state.service,
+      payment_status: state.paid ? 'Paid' : 'Pay Later',
+    })
+  }, [state])
 
   if (!state) return <Navigate to="/" replace />
 

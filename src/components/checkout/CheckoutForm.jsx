@@ -33,6 +33,14 @@ export default function CheckoutForm({ clientSecret, baseCents, discountCents, s
   const [paying, setPaying] = useState(false)
   const [confirmingPayLater, setConfirmingPayLater] = useState(false)
 
+  // Booking details the confirmation page reports to Google Analytics.
+  const doneState = (paid) => ({
+    paid,
+    bookingId: confirmedBooking?.id,
+    service: confirmedBooking?.serviceNames,
+    total: (finalCents ?? 0) / 100,
+  })
+
   async function applyCoupon() {
     if (!couponCode.trim()) return
     setCouponLoading(true)
@@ -66,7 +74,7 @@ export default function CheckoutForm({ clientSecret, baseCents, discountCents, s
       // The Stripe webhook marks the booking Paid — the browser never sets payment status.
       if (paymentIntent?.status === 'succeeded') {
         resetBooking()
-        navigate('/confirmation', { state: { paid: true } })
+        navigate('/confirmation', { state: doneState(true) })
       }
     } catch (err) {
       toast.error(err.message || 'Payment failed. Please check your card details.')
@@ -82,7 +90,7 @@ export default function CheckoutForm({ clientSecret, baseCents, discountCents, s
     try {
       await confirmPayLater(confirmedBooking.id, confirmedBooking.email)
       resetBooking()
-      navigate('/confirmation', { state: { paid: false } })
+      navigate('/confirmation', { state: doneState(false) })
     } catch {
       toast.error('We could not confirm your booking. Please try again or call us.')
     } finally {
@@ -101,7 +109,7 @@ export default function CheckoutForm({ clientSecret, baseCents, discountCents, s
               toast.error(error.message)
             } else {
               resetBooking()
-              navigate('/confirmation', { state: { paid: true } })
+              navigate('/confirmation', { state: doneState(true) })
             }
           }}
         />
